@@ -1,0 +1,17 @@
+package es.uca.iw.carnaval.home;
+
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+
+@Route("")
+@PageTitle("Inicio · Carnaval de Cádiz")
+public class HomeView extends VerticalLayout {
+
+    public HomeView() {
+        add(new H1("Carnaval de Cádiz"),
+            new Paragraph("Concurso de agrupaciones y memoria histórica del Carnaval."));
+    }
+}
