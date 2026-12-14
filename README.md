@@ -5,3 +5,23 @@ Miembros del equipo:
 - Jesús Fernández Carreño
 - Abel David Zamora Acosta
 - Ricardo Villodres de la Barrera
+
+## Requisitos
+
+JDK 21 o superior.
+
+## Arrancar
+
+En Windows:
+
+```
+.\mvnw.cmd spring-boot:run
+```
+
+En Linux o macOS:
+
+```
+./mvnw spring-boot:run
+```
+
+Después abre http://localhost:8080.

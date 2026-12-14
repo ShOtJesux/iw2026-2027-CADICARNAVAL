@@ -15,3 +15,12 @@ buildNumber.properties
 .project
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
+
+# Vaadin: ficheros generados
+src/main/frontend/generated/
+node_modules/
+vite.generated.ts
+
+# IntelliJ IDEA
+.idea/
+*.iml
