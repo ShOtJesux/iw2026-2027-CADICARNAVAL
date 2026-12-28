@@ -23,7 +23,7 @@ public class RegistroService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public Usuario registrarAgrupacion(String correo, String contrasena) {
+    public Usuario registrarUsuario(String correo, String contrasena) {
         String correoNormalizado = normalizarCorreo(correo);
         if (correoNormalizado.isEmpty() || !FORMATO_CORREO.matcher(correoNormalizado).matches()) {
             throw new IllegalArgumentException("Introduce un correo electrónico válido.");
@@ -38,7 +38,7 @@ public class RegistroService {
         Usuario usuario = new Usuario(
             correoNormalizado,
             passwordEncoder.encode(contrasena),
-            Rol.AGRUPACION
+            Rol.USUARIO
         );
         return usuarioRepository.save(usuario);
     }

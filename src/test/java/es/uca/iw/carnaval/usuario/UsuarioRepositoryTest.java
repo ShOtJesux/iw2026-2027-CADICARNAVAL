@@ -16,13 +16,13 @@ class UsuarioRepositoryTest {
     @Test
     void persisteUsuarioConRol() {
         Usuario guardado = usuarioRepository.saveAndFlush(
-            new Usuario("agrupacion@example.com", "$2a$hash", Rol.AGRUPACION)
+            new Usuario("usuario@example.com", "$2a$hash", Rol.USUARIO)
         );
 
         assertNotNull(guardado.getId());
-        Usuario recuperado = usuarioRepository.findByCorreoIgnoreCase("AGRUPACION@example.com").orElseThrow();
-        assertEquals("agrupacion@example.com", recuperado.getCorreo());
+        Usuario recuperado = usuarioRepository.findByCorreoIgnoreCase("USUARIO@example.com").orElseThrow();
+        assertEquals("usuario@example.com", recuperado.getCorreo());
         assertEquals("$2a$hash", recuperado.getContrasenaHash());
-        assertEquals(Rol.AGRUPACION, recuperado.getRol());
+        assertEquals(Rol.USUARIO, recuperado.getRol());
     }
 }

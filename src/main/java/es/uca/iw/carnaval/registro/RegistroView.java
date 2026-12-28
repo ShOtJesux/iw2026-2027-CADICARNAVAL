@@ -34,7 +34,7 @@ public class RegistroView extends VerticalLayout {
         confirmarContrasena.setWidthFull();
 
         Button registrarse = new Button("Registrarse", event -> registrar());
-        add(new H1("Registro de agrupación"), correo, contrasena, confirmarContrasena, registrarse, mensaje);
+        add(new H1("Registro de usuario"), correo, contrasena, confirmarContrasena, registrarse, mensaje);
         setMaxWidth("32rem");
         setMargin(true);
     }
@@ -57,7 +57,7 @@ public class RegistroView extends VerticalLayout {
         }
 
         try {
-            Usuario usuario = registroService.registrarAgrupacion(correo.getValue(), contrasena.getValue());
+            Usuario usuario = registroService.registrarUsuario(correo.getValue(), contrasena.getValue());
             mensaje.setText("Registro completado correctamente para " + usuario.getCorreo() + ".");
             correo.clear();
             contrasena.clear();
