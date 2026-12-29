@@ -53,6 +53,38 @@ class EdicionServiceTest {
         rechaza(new Edicion(2042, null, dia, 40));
         rechaza(new Edicion(2042, dia, null, 40));
         rechaza(new Edicion(2042, dia, dia.minusDays(1), 40));
+        rechaza(new Edicion(2042, LocalDate.of(2043, 1, 10), LocalDate.of(2043, 1, 31), 40));
+        rechaza(new Edicion(2042, LocalDate.of(2042, 1, 10), LocalDate.of(2043, 1, 31), 40));
+    }
+
+    @Test
+    void aceptaInscripcionEnAnioAnterior() {
+        Edicion creada = servicio.crear(new Edicion(
+                2052,
+                LocalDate.of(2051, 12, 15),
+                LocalDate.of(2052, 1, 15),
+                40));
+
+        assertEquals(2052, creada.getAnio());
+    }
+
+    @Test
+    void rechazaFechasPosterioresAlAnio() {
+        LocalDate inicioOk = LocalDate.of(2042, 1, 10);
+
+        rechaza(new Edicion(2042, LocalDate.of(2043, 1, 10), LocalDate.of(2043, 1, 20), 40));
+        rechaza(new Edicion(2042, inicioOk, LocalDate.of(2043, 1, 1), 40));
+    }
+
+    @Test
+    void noEditaConFechasDeOtroAnio() {
+        Edicion edicion = servicio.crear(edicion(2051));
+        desconectar();
+
+        edicion.setInicioInscripcion(LocalDate.of(2052, 1, 10));
+        edicion.setFinInscripcion(LocalDate.of(2052, 1, 31));
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.editar(edicion));
     }
 
     @Test

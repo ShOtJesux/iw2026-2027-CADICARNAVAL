@@ -60,6 +60,11 @@ public class EdicionService {
             throw new IllegalArgumentException("Indica las dos fechas de inscripción.");
         }
 
+        //No se permiten fechas de inscripción posteriores al año de la edición
+        if (edicion.getInicioInscripcion().getYear() > edicion.getAnio() || edicion.getFinInscripcion().getYear() > edicion.getAnio()) {
+            throw new IllegalArgumentException("Las fechas de inscripción no pueden ser posteriores al año " + edicion.getAnio() + ".");
+        }
+
         //Fecha inicio inscripción anterior a Fecha fin inscripción
         if (edicion.getFinInscripcion().isBefore(edicion.getInicioInscripcion())) {
             throw new IllegalArgumentException("La fecha de fin es anterior a la de inicio.");
