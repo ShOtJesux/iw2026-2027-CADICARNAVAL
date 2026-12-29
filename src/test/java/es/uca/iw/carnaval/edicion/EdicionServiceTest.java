@@ -1,0 +1,109 @@
+package es.uca.iw.carnaval.edicion;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest
+@Transactional
+class EdicionServiceTest {
+
+    @Autowired
+    private EdicionService servicio;
+    @Autowired
+    private CategoriaRepository categorias;
+    @Autowired
+    private ModalidadRepository modalidades;
+    @Autowired
+    private FaseRepository fases;
+    @Autowired
+    private EntityManager em;
+
+    @Test
+    void generaEstructura() {
+        long c = categorias.count();
+        long m = modalidades.count();
+        long f = fases.count();
+
+        servicio.crear(edicion(2040));
+
+        assertEquals(c + 3, categorias.count());
+        assertEquals(m + 12, modalidades.count());
+        assertEquals(f + 48, fases.count());
+    }
+
+    @Test
+    void rechazaAnioRepetido() {
+        servicio.crear(edicion(2041));
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.crear(edicion(2041)));
+    }
+
+    @Test
+    void rechazaFechasMalas() {
+        LocalDate dia = LocalDate.of(2042, 1, 10);
+
+        rechaza(new Edicion(2042, null, dia, 40));
+        rechaza(new Edicion(2042, dia, null, 40));
+        rechaza(new Edicion(2042, dia, dia.minusDays(1), 40));
+    }
+
+    @Test
+    void rechazaPorcentajeMalo() {
+        LocalDate dia = LocalDate.of(2043, 1, 10);
+
+        rechaza(new Edicion(2043, dia, dia, -1));
+        rechaza(new Edicion(2043, dia, dia, 101));
+    }
+
+    @Test
+    void aceptaLimites() {
+        LocalDate dia = LocalDate.of(2044, 1, 10);
+
+        servicio.crear(new Edicion(2044, dia, dia, 0));
+        servicio.crear(new Edicion(2045, dia, dia, 100));
+    }
+
+    @Test
+    void guardaCambios() {
+        Edicion edicion = servicio.crear(edicion(2046));
+        desconectar();
+
+        edicion.setPorcentajeClasificacion(60);
+        servicio.editar(edicion);
+        desconectar();
+
+        assertEquals(60, em.find(Edicion.class, edicion.getId()).getPorcentajeClasificacion());
+    }
+
+    @Test
+    void noEditarAnioOcupado() {
+        servicio.crear(edicion(2047));
+        Edicion otra = servicio.crear(edicion(2048));
+        desconectar();
+
+        otra.setAnio(2047);
+
+        assertThrows(IllegalArgumentException.class, () -> servicio.editar(otra));
+    }
+
+    private void rechaza(Edicion edicion) {
+        assertThrows(IllegalArgumentException.class, () -> servicio.crear(edicion));
+    }
+
+    private void desconectar() {
+        em.flush();
+        em.clear();
+    }
+
+    private Edicion edicion(int anio) {
+        return new Edicion(anio, LocalDate.of(anio, 1, 10), LocalDate.of(anio, 1, 31), 40);
+    }
+}
