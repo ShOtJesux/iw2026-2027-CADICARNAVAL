@@ -71,15 +71,15 @@ public class EdicionesView extends VerticalLayout {
                 servicio.editar(edicion);
             }
 
+            //Vuelve a mostrar la tabla actualizada
+            tabla.setItems(servicio.listar());
+
             //Limpia los campos
             limpiar();
             Notification.show("Edición guardada");
         } catch (IllegalArgumentException ex) {
             Notification.show(ex.getMessage());
         }
-        
-        //Vuelve a mostrar la tabla actualizada
-        tabla.setItems(servicio.listar());
     }
 
     private void limpiar() {
