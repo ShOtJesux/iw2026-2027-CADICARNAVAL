@@ -8,10 +8,13 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
+import es.uca.iw.carnaval.layout.MainLayout;
 import es.uca.iw.carnaval.usuario.Usuario;
 
-@Route("registro")
+@Route(value = "registro", layout = MainLayout.class)
 @PageTitle("Registro · Carnaval de Cádiz")
+@AnonymousAllowed
 public class RegistroView extends VerticalLayout {
 
     private final RegistroService registroService;
