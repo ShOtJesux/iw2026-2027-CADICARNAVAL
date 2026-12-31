@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.Year;
 
 @Service
 public class EdicionService {
@@ -55,6 +56,14 @@ public class EdicionService {
     }
 
     private void validar(Edicion edicion) {
+        int anioActual = Year.now().getValue();
+        int anioMax = anioActual + 100;
+
+        //Fecha anterior o Fecha muy lejana
+        if (edicion.getAnio() < anioActual || edicion.getAnio() > anioMax) {
+            throw new IllegalArgumentException("El año debe estar entre " + anioActual + " y " + anioMax + ".");
+        }
+
         //Fechas no nulas
         if (edicion.getInicioInscripcion() == null || edicion.getFinInscripcion() == null) {
             throw new IllegalArgumentException("Indica las dos fechas de inscripción.");
