@@ -29,34 +29,32 @@ public class EdicionService {
     @Transactional
     public Edicion crear(Edicion edicion) {
         //Comprobamos que los datos introducidos son correctos
-        validar(edicion);
+        validarCreacion(edicion);
 
-        //Solo puede existir una edición por año
-        if (ediciones.existsByAnio(edicion.getAnio())) {
-            throw new IllegalArgumentException("Ya existe una edición de ese año.");
-        }
-
-        //Si llegamos hasta aquí, la edición es correcta, la guardamos
+        //Validación correcta, guardamos la edición
         Edicion guardada = ediciones.save(edicion);
         crearEstructura(guardada);
+
         return guardada;
     }
 
     @Transactional
     public Edicion editar(Edicion edicion) {
-        //Comprobamos que los datos introducidos son correctos
-        validar(edicion);
-
-        //Solo puede existir una edición por año
-        if (ediciones.existsByAnioAndIdNot(edicion.getAnio(), edicion.getId())) {
-            throw new IllegalArgumentException("Ya existe una edición de ese año.");
+        if (edicion.getId() == null) {
+            throw new IllegalArgumentException("La edición no existe.");
         }
+        
+        //Obtenemos la edición actual en la BD para compararlas
+        Edicion actual = ediciones.findById(edicion.getId()).orElseThrow(() -> new IllegalArgumentException("La edición no existe."));
+
+        //Comprobamos que los datos introducidos son correctos
+        validarEdicion(edicion, actual);
 
         //Si llegamos hasta aquí, la edición es correcta, la guardamos
         return ediciones.save(edicion);
     }
 
-    private void validar(Edicion edicion) {
+    private void validarCamposBasicos(Edicion edicion) {
         int anioActual = Year.now().getValue();
         int anioMax = anioActual + 100;
 
@@ -84,11 +82,45 @@ public class EdicionService {
         if (edicion.getPorcentajeClasificacion() < 0 || edicion.getPorcentajeClasificacion() > 100) {
             throw new IllegalArgumentException("El porcentaje debe estar entre 0 y 100.");
         }
+    }
+
+    private void validarCreacion(Edicion edicion) {
+        //Primero validamos los datos comunes de la creación y edición (reglas)
+        validarCamposBasicos(edicion);
 
         //Fechas de inscripción posteriores a la actual
         LocalDate hoy = LocalDate.now();
         if (edicion.getInicioInscripcion().isBefore(hoy) || edicion.getFinInscripcion().isBefore(hoy)) {
             throw new IllegalArgumentException("Las fechas de inscripción no pueden ser anteriores a la fecha actual.");
+        }
+
+        //Solo puede existir una edición por año
+        if (ediciones.existsByAnio(edicion.getAnio())) {
+            throw new IllegalArgumentException("Ya existe una edición de ese año.");
+        }
+    }
+
+    private void validarEdicion(Edicion nueva, Edicion actual) {
+        // Primero validamos los datos comunes de la creación y edición (reglas)
+        validarCamposBasicos(nueva);
+
+        LocalDate hoy = LocalDate.now();
+        boolean inscripcionIniciada = actual.getInicioInscripcion().isBefore(hoy);
+
+        if (inscripcionIniciada) { // No se puede modificar el año ni la fecha de inicio si ya comenzó la inscripción
+            if (nueva.getAnio() != actual.getAnio()) {
+                throw new IllegalArgumentException("No se puede modificar el año una vez iniciado el plazo de inscripción.");
+            }
+            if (!nueva.getInicioInscripcion().equals(actual.getInicioInscripcion())) {
+                throw new IllegalArgumentException("No se puede modificar la fecha de inicio una vez iniciado el plazo de inscripción.");
+            }
+        } else if (nueva.getInicioInscripcion().isBefore(hoy) || nueva.getFinInscripcion().isBefore(hoy)) { // Si aún no ha empezado, tampoco dejamos mover el inicio/fin a fechas pasadas
+            throw new IllegalArgumentException("Las fechas de inscripción no pueden ser anteriores a la fecha actual.");
+        }
+
+        // Solo puede existir una edición por año
+        if (ediciones.existsByAnioAndIdNot(nueva.getAnio(), nueva.getId())) {
+            throw new IllegalArgumentException("Ya existe una edición de ese año.");
         }
     }
 

@@ -141,6 +141,64 @@ class EdicionServiceTest {
         assertEquals("Las fechas de inscripción no pueden ser anteriores a la fecha actual.", ex.getMessage());
     }
 
+    @Test
+    void noEditarAnioConInscripcionComenzada() {
+        Edicion edicion = edicionConInscripcionIniciada(Year.now().getValue(), 40);
+        desconectar();
+
+        edicion.setAnio(Year.now().getValue() + 1);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> servicio.editar(edicion));
+        assertEquals("No se puede modificar el año una vez iniciado el plazo de inscripción.", ex.getMessage());
+    }
+
+    @Test
+    void noEditarInicioInscripcionConInscripcionComenzada() {
+        Edicion edicion = edicionConInscripcionIniciada(Year.now().getValue() + 1, 40);
+        desconectar();
+
+        edicion.setInicioInscripcion(LocalDate.now().minusDays(2));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> servicio.editar(edicion));
+        assertEquals("No se puede modificar la fecha de inicio una vez iniciado el plazo de inscripción.", ex.getMessage());
+    }
+
+    @Test
+    void permiteEditarFechaFinYPorcentajeSiComenzoInscripcion() {
+        Edicion edicion = edicionConInscripcionIniciada(Year.now().getValue() + 1, 40);
+        desconectar();
+
+        LocalDate nuevoFin = LocalDate.now().plusDays(10);
+        edicion.setFinInscripcion(nuevoFin);
+        edicion.setPorcentajeClasificacion(65);
+
+        servicio.editar(edicion);
+        desconectar();
+
+        Edicion guardada = em.find(Edicion.class, edicion.getId());
+        assertEquals(nuevoFin, guardada.getFinInscripcion());
+        assertEquals(65, guardada.getPorcentajeClasificacion());
+    }
+
+    @Test
+    void noEditarAFechasPasadasSiInscripcionNoHaEmpezado() {
+        Edicion edicion = servicio.crear(edicion(2049));
+        desconectar();
+
+        edicion.setInicioInscripcion(LocalDate.now().minusDays(1));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> servicio.editar(edicion));
+        assertEquals("Las fechas de inscripción no pueden ser anteriores a la fecha actual.", ex.getMessage());
+    }
+
+    private Edicion edicionConInscripcionIniciada(int anio, double porcentaje) {
+        LocalDate hoy = LocalDate.now();
+        Edicion edicion = new Edicion(anio, hoy.minusDays(5), hoy.plusDays(5), porcentaje);
+        em.persist(edicion);
+        em.flush();
+        return edicion;
+    }
+
     private void rechaza(Edicion edicion) {
         assertThrows(IllegalArgumentException.class, () -> servicio.crear(edicion));
     }
