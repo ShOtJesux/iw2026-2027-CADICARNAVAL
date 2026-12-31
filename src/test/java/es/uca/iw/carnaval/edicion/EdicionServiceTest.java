@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
+import java.time.Year;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -124,6 +125,20 @@ class EdicionServiceTest {
         otra.setAnio(2047);
 
         assertThrows(IllegalArgumentException.class, () -> servicio.editar(otra));
+    }
+
+    @Test
+    void noCrearConFechaAnterior() {
+        Edicion edicion = new Edicion(
+            Year.now().getValue(),
+            LocalDate.now().minusDays(5),
+            LocalDate.now().minusDays(1),
+            50.0
+        );
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> servicio.crear(edicion));
+
+        assertEquals("Las fechas de inscripción no pueden ser anteriores a la fecha actual.", ex.getMessage());
     }
 
     private void rechaza(Edicion edicion) {

@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 import java.time.Year;
 
 @Service
@@ -82,6 +83,12 @@ public class EdicionService {
         //Porcentaje correcto
         if (edicion.getPorcentajeClasificacion() < 0 || edicion.getPorcentajeClasificacion() > 100) {
             throw new IllegalArgumentException("El porcentaje debe estar entre 0 y 100.");
+        }
+
+        //Fechas de inscripción posteriores a la actual
+        LocalDate hoy = LocalDate.now();
+        if (edicion.getInicioInscripcion().isBefore(hoy) || edicion.getFinInscripcion().isBefore(hoy)) {
+            throw new IllegalArgumentException("Las fechas de inscripción no pueden ser anteriores a la fecha actual.");
         }
     }
 
