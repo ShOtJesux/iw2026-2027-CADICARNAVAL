@@ -11,10 +11,12 @@ import com.vaadin.flow.component.textfield.NumberField;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Transactional
+@WithMockUser(roles = "ADMINISTRADOR")
 class EdicionesViewTest extends SpringBrowserlessTest {
 
     @Test

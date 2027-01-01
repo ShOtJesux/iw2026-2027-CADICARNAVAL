@@ -13,9 +13,12 @@ import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.renderer.LocalDateRenderer;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import es.uca.iw.carnaval.layout.MainLayout;
+import jakarta.annotation.security.RolesAllowed;
 
-@Route("admin/ediciones")
+@Route(value = "admin/ediciones", layout = MainLayout.class)
 @PageTitle("Ediciones")
+@RolesAllowed("ADMINISTRADOR")
 public class EdicionesView extends VerticalLayout {
 
     private final EdicionService servicio;
