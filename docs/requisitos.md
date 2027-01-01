@@ -11,6 +11,10 @@ Tras revisar el backlog inicial y el modelo conceptual, se cierran las siguiente
 2. **Introducción de puntuaciones:** corre a cargo del `ADMINISTRADOR` (historia `#15`).
 3. **Archivo histórico y catalogación:** la búsqueda en el histórico (`#23`) y la catalogación de ediciones antiguas (`#25`) son requisitos opcionales de `ampliación`.
 4. **Priorización del backlog:** el núcleo operativo se reparte entre Sprint 1 y Sprint 2 (`#1`–`#19`); el resto queda en `ampliación` (`#20`–`#25`).
+5. **Ediciones:** hay un único concurso por año.
+6. **Estructura:** las categorías, modalidades y fases son siempre las mismas y se generan al crear la edición.
+7. **Inscripción:** cada edición tiene fecha de inicio y de fin de inscripción.
+8. **Clasificación:** un porcentaje (0 a 100) por edición.
 
 ## 3. Roles y usuarios
 | Rol | Descripción | Acceso |
