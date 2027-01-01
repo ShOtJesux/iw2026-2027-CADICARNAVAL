@@ -105,7 +105,7 @@ public class EdicionService {
         validarCamposBasicos(nueva);
 
         LocalDate hoy = LocalDate.now();
-        boolean inscripcionIniciada = actual.getInicioInscripcion().isBefore(hoy);
+        boolean inscripcionIniciada = !actual.getInicioInscripcion().isAfter(hoy);
 
         if (inscripcionIniciada) { // No se puede modificar el año ni la fecha de inicio si ya comenzó la inscripción
             if (nueva.getAnio() != actual.getAnio()) {
