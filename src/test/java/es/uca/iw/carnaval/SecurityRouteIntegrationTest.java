@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.login.LoginForm;
-import es.uca.iw.carnaval.admin.AdminEdicionesView;
 import es.uca.iw.carnaval.agrupacion.GestionAgrupacionView;
+import es.uca.iw.carnaval.edicion.EdicionesView;
 import es.uca.iw.carnaval.home.HomeView;
 import es.uca.iw.carnaval.registro.RegistroView;
 import es.uca.iw.carnaval.seguridad.LoginView;
@@ -31,7 +31,7 @@ class SecurityRouteIntegrationTest extends SpringBrowserlessTest {
 
     @Test
     void unaSesionEsNecesariaParaLasRutasProtegidas() {
-        assertThrows(IllegalArgumentException.class, () -> navigate(AdminEdicionesView.class));
+        assertThrows(IllegalArgumentException.class, () -> navigate(EdicionesView.class));
         assertInstanceOf(LoginView.class, getCurrentView());
 
         navigate(HomeView.class);
@@ -44,14 +44,14 @@ class SecurityRouteIntegrationTest extends SpringBrowserlessTest {
     void usuarioPuedeGestionarAgrupacionPeroNoEdiciones() {
         assertInstanceOf(GestionAgrupacionView.class, navigate(GestionAgrupacionView.class));
 
-        assertThrows(IllegalArgumentException.class, () -> navigate(AdminEdicionesView.class));
+        assertThrows(IllegalArgumentException.class, () -> navigate(EdicionesView.class));
 
-        assertNotEquals(AdminEdicionesView.class, getCurrentView().getClass());
+        assertNotEquals(EdicionesView.class, getCurrentView().getClass());
     }
 
     @Test
     @WithMockUser(roles = "ADMINISTRADOR")
     void administradorPuedeGestionarEdiciones() {
-        assertInstanceOf(AdminEdicionesView.class, navigate(AdminEdicionesView.class));
+        assertInstanceOf(EdicionesView.class, navigate(EdicionesView.class));
     }
 }
